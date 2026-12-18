@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Refresh the lockfile to clear critical and high `npm audit` findings
 - Pin `ovsx` as a dev dependency and run publish steps from local binaries with `npm ci --ignore-scripts`
 
+### Added
+
+- `CI` workflow that builds, tests and packages the extension on pull requests to master
+- `Release` workflow that tags and publishes automatically when a merge to master changes the version in `package.json`
+
 ### Changed
 
 - Point repository links to the justutils organization

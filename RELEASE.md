@@ -8,6 +8,18 @@ This document describes how to build the VS Code extension package (`.vsix`) and
 - [vsce](https://github.com/microsoft/vscode-vsce) is already a dev dependency; you can also install it globally: `npm install -g @vscode/vsce`
 - A public GitHub repository for the project
 
+## Automated release
+
+Releases are automated with GitHub Actions:
+
+1. Open a pull request to `master` that bumps `version` in `package.json` (and `package-lock.json`). The `CI` workflow builds, tests and packages the extension on every pull request.
+2. When the pull request is merged, the `Release` workflow compares `version` with the previous commit on `master`. If it changed and the tag does not exist yet, it creates the `v<version>` tag.
+3. The same workflow then calls the `Publish Extension` workflow, which builds, tests, checks that the version matches and publishes to the VS Code Marketplace and Open VSX.
+
+Required repository secrets: `VSCE_PAT` and `OVSX_PAT`. Pushing a `v*` tag by hand or running `Publish Extension` manually still works.
+
+The manual steps below describe the same process done by hand.
+
 ## 1. Bump version
 
 Edit `package.json` and set the `version` field (e.g. `"0.1.0"`). Use [Semantic Versioning](https://semver.org/) (e.g. `0.1.0` for first release, then `0.1.1` for patches, `0.2.0` for new features).

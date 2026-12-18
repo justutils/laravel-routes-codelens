@@ -47,11 +47,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/swolley/laravel-routes-codelens.git"
+    "url": "https://github.com/justutils/laravel-routes-codelens.git"
   },
-  "homepage": "https://github.com/swolley/laravel-routes-codelens#readme",
+  "homepage": "https://github.com/justutils/laravel-routes-codelens#readme",
   "bugs": {
-    "url": "https://github.com/swolley/laravel-routes-codelens/issues"
+    "url": "https://github.com/justutils/laravel-routes-codelens/issues"
   },
   "license": "MIT",
   "categories": [

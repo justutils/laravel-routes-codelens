@@ -14,7 +14,8 @@ Releases are automated with GitHub Actions:
 
 1. Open a pull request to `master` that bumps `version` in `package.json` (and `package-lock.json`). The `CI` workflow builds, tests and packages the extension on every pull request.
 2. When the pull request is merged, the `Release` workflow compares `version` with the previous commit on `master`. If it changed and the tag does not exist yet, it creates the `v<version>` tag.
-3. The same workflow then calls the `Publish Extension` workflow, which builds, tests, checks that the version matches and publishes to the VS Code Marketplace and Open VSX.
+3. The same workflow then calls the `Publish Extension` workflow, which builds, tests, checks that the version matches and publishes the same `.vsix` to the VS Code Marketplace and Open VSX.
+4. A separate job creates the GitHub release for the tag, attaches the `.vsix` and uses the matching `CHANGELOG.md` section as notes (generated notes if the section is empty).
 
 Required repository secrets: `VSCE_PAT` and `OVSX_PAT`. Pushing a `v*` tag by hand or running `Publish Extension` manually still works.
 

@@ -67,8 +67,9 @@ jobs:
   publish:
     needs: tag
     if: needs.tag.outputs.created == 'true'
+    # contents: write is only used by the release job of the called workflow.
     permissions:
-      contents: read
+      contents: write
     uses: ./.github/workflows/publish-extension.yml
     with:
       version: ${{ needs.tag.outputs.version }}

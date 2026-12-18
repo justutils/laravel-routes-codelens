@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `CI` workflow that builds, tests and packages the extension on pull requests to master
 - `Release` workflow that tags and publishes automatically when a merge to master changes the version in `package.json`
+- GitHub release with the `.vsix` attached and notes taken from this changelog
 
 ### Changed
 

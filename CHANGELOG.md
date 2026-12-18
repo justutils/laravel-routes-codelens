@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-18
+
+### Security
+
+- Replace deprecated `vsce` and unused `vscode` dev packages with `@vscode/vsce`
+- Refresh the lockfile to clear critical and high `npm audit` findings
+- Pin `ovsx` as a dev dependency and run publish steps from local binaries with `npm ci --ignore-scripts`
+
+### Added
+
+- `CI` workflow that builds, tests and packages the extension on pull requests to master
+- `Release` workflow that tags and publishes automatically when a merge to master changes the version in `package.json`
+- GitHub release with the `.vsix` attached and notes taken from this changelog
+
+### Changed
+
+- Point repository links to the justutils organization
+
+## [0.2.3] - 2026-04-29
+
+### Added
+
+- Resolve Laravel actions declared on child controllers back to the declaring parent method, including alias imports and trait-provided methods
+- 100% test coverage gate
+
 ## [0.2.2] - 2026-04-27
 
 ### Fixed

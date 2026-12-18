@@ -1,0 +1,76 @@
+name: Release
+
+# Runs when master receives a commit that touches package.json, for example
+# after a pull request is merged. If the version field changed, it creates the
+# matching v<version> tag and then calls the publish workflow directly. Tags
+# pushed with GITHUB_TOKEN do not trigger other workflows, so the publish
+# workflow is called here instead of relying on its tag trigger.
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - package.json
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      created: ${{ steps.tag.outputs.created }}
+      version: ${{ steps.tag.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create tag when version changed
+        id: tag
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          NEW_VERSION="$(node -p "require('./package.json').version")"
+          OLD_VERSION=""
+          if [[ ! "$BEFORE_SHA" =~ ^0*$ ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            OLD_VERSION="$(git show "${BEFORE_SHA}:package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")"
+          fi
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Previous version: ${OLD_VERSION:-none}, new version: $NEW_VERSION"
+
+          if [ "$OLD_VERSION" = "$NEW_VERSION" ]; then
+            echo "Version unchanged, nothing to release."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          TAG="v$NEW_VERSION"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::warning::Tag $TAG already exists, skipping release."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git tag "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: tag
+    if: needs.tag.outputs.created == 'true'
+    # contents: write is only used by the release job of the called workflow.
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-extension.yml
+    with:
+      version: ${{ needs.tag.outputs.version }}
+    secrets: inherit
